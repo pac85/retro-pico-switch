@@ -4,6 +4,7 @@
 
 #include "Controller.pio.h"
 #include "pico/stdlib.h"
+#include "hardware/watchdog.h"
 
 void N64Controller::init() {
   updateState();
@@ -22,6 +23,7 @@ void N64Controller::initController() {
 void N64Controller::updateState() {
   uint8_t request[1] = {0x01};
   transfer(request, sizeof(request), _controllerState, _sizeofControllerState);
+	watchdog_update();
 }
 
 void N64Controller::writeRumble(uint8_t writeVal) {

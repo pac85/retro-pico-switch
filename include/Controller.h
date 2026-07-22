@@ -21,6 +21,7 @@ class Controller {
  public:
   Controller(InitParams *initParams, uint8_t sizeofControllerState);
   static void initPio(InitParams *initParams);
+	static ControllerType detectType(InitParams *initParams);
   void transfer(uint8_t *request, uint8_t requestLength, uint8_t *response,
                 uint8_t responseLength);
   double getScaledAnalogAxis(double axisPos, double *minAxis, double *maxAxis);

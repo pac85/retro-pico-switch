@@ -5,6 +5,7 @@
 #include "N64Controller.h"
 #include "SwitchCommon.h"
 #include "pico/stdlib.h"
+#include "hardware/watchdog.h"
 
 #ifdef SWITCH_BLUETOOTH
 #include "SwitchBluetooth.h"
@@ -42,17 +43,38 @@ int main() {
   stdio_init_all();
 
   InitParams *initParams = new InitParams();
-  initParams->pin = 18;
-  Controller::initPio(initParams);
-  Controller *controller;
+	initParams->pin = 14;
 
-  if (initParams->controllerType == N64) {
-    controller = new N64Controller(initParams);
-  } else if (initParams->controllerType == Gamecube) {
-    controller = new GamecubeController(initParams);
-  }
+	Controller::initPio(initParams);
+	Controller *controller;
 
-  controller->init();
+	// while (1) {
+	// 	try {
+	// 		initParams->controllerType = controller->detectType(initParams);
+	// 		if (initParams->controllerType == N64) {
+	// 			controller = new N64Controller(initParams);
+	// 		} else if (initParams->controllerType == Gamecube) {
+	// 			controller = new GamecubeController(initParams);
+	// 		}
+	//
+	// 		controller->init();
+	// 	}
+	// 	catch (...) {
+	// 		continue;
+	// 	}
+	// 	break;
+	// }
+	//
+	watchdog_enable(3000, 1);
+	initParams->controllerType = controller->detectType(initParams);
+	if (initParams->controllerType == N64) {
+		controller = new N64Controller(initParams);
+	} else if (initParams->controllerType == Gamecube) {
+		controller = new GamecubeController(initParams);
+	}
+
+	controller->init();
+
   switchCommon->init(controller);
 #ifdef SWITCH_BLUETOOTH
   hci_event_callback_registration.callback = &packet_handler_wrapper;

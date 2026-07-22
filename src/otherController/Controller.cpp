@@ -29,14 +29,17 @@ void Controller::initPio(InitParams *initParams) {
   initParams->c = &tmpConfig;
   controller_program_init(initParams->pio, initParams->sm, initParams->offset,
                           initParams->pin, initParams->c);
+}
 
+ ControllerType Controller::detectType(InitParams *initParams) {
   // Send a command to see if connected controller is N64 or Gamecube
   uint8_t initRequest[1] = {0x00};
   uint8_t initResponse[3] = {0x00};
   transfer(initParams->pio, initParams->sm, initRequest, sizeof(initRequest),
            initResponse, sizeof(initResponse));
-  initParams->controllerType = (ControllerType)initResponse[0];
+  return (ControllerType)initResponse[0];
 }
+
 void Controller::transfer(uint8_t *request, uint8_t requestLength,
                           uint8_t *response, uint8_t responseLength) {
   transfer(_pio, _sm, request, requestLength, response, responseLength);
